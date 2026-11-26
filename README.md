@@ -1,4 +1,4 @@
-# 👥 Texting App (Terminal, One-to-Many)
+# 👥 Chat App (Terminal, Group Chat)
 
 ![Java](https://img.shields.io/badge/Language-Java-ED8B00?style=flat-square&logo=openjdk&logoColor=white)
 ![Sockets](https://img.shields.io/badge/Networking-TCP%20Sockets-blueviolet?style=flat-square)
@@ -6,7 +6,7 @@
 
 A **group chat server in the terminal**, built with **Java sockets and multithreading**. Any number of users can join with a username, and every message is broadcast to everyone else in the room. 🗣️🗣️🗣️
 
-This one builds on my [one-to-one chat](https://github.com/abdullahaljubayer-101/texting-app-terminal-one-to-one). The big step up was handling **many clients at once**, with one thread per client.
+This one builds on my [one-to-one chat](https://github.com/abdullahaljubayer-101/chat-app-terminal-one-to-one). The big step up was handling **many clients at once**, with one thread per client.
 
 ---
 
@@ -65,8 +65,8 @@ src/
 
 ## 🔗 Related projects
 
-- 🖥️ [Texting App: Terminal, One-to-One](https://github.com/abdullahaljubayer-101/texting-app-terminal-one-to-one)
-- 🪟 [Texting App: GUI, One-to-One (JavaFX)](https://github.com/abdullahaljubayer-101/texting-app-gui-one-to-one)
+- 🖥️ [Chat App: Terminal, One-to-One](https://github.com/abdullahaljubayer-101/chat-app-terminal-one-to-one)
+- 🪟 [Chat App: GUI, One-to-One (JavaFX)](https://github.com/abdullahaljubayer-101/chat-app-gui-one-to-one)
 
 ---
 
