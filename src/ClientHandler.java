@@ -1,84 +1,92 @@
-import java.io.*;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.PrintWriter;
 import java.net.Socket;
-import java.util.ArrayList;
+import java.nio.charset.StandardCharsets;
+import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 
+// Looks after one person in the chat.
 public class ClientHandler implements Runnable {
 
-    public static ArrayList<ClientHandler> clientHandlers = new ArrayList<>();
+    // The server answers with this when a name is fine.
+    public static final String WELCOME = "WELCOME";
 
-    private Socket socket;
+    private static final int MAX_NAME_LENGTH = 20;
 
-    private BufferedWriter bufferedWriter;
-    private BufferedReader bufferedReader;
+    // Many threads use this list at the same time, so it has to be a thread-safe one.
+    private static final List<ClientHandler> PEOPLE = new CopyOnWriteArrayList<>();
 
-    private String clientUserName;
+    private final Socket socket;
+    private PrintWriter writer;
+    private String name;
 
     public ClientHandler(Socket socket) {
-
-        try {
-
-            this.socket = socket;
-            this.bufferedWriter = new BufferedWriter(new OutputStreamWriter(socket.getOutputStream()));
-            this.bufferedReader = new BufferedReader(new InputStreamReader(socket.getInputStream()));
-            this.clientUserName = bufferedReader.readLine();
-
-            clientHandlers.add(this);
-
-            broadcastMassage("SERVER: " + clientUserName + " has Entered the Chat!");
-
-        } catch (IOException e) {
-            closeEverything(socket, bufferedWriter, bufferedReader);
-        }
-
+        this.socket = socket;
     }
 
     @Override
     public void run() {
-        String massageFromClient;
-        while (socket.isConnected()) {
-            try {
-                massageFromClient = bufferedReader.readLine();
-                if (massageFromClient == null) {
-                    closeEverything(socket, bufferedWriter, bufferedReader);
-                    break;
-                }
-                broadcastMassage(massageFromClient);
-            } catch (IOException e) {
-                closeEverything(socket, bufferedWriter, bufferedReader);
-            }
-        }
-    }
-    public void broadcastMassage(String massageToSent) {
-        for (ClientHandler clientHandler : clientHandlers) {
-            try {
-                if (!clientHandler.clientUserName.equals(clientUserName)) {
-                    clientHandler.bufferedWriter.write(massageToSent);
-                    clientHandler.bufferedWriter.newLine();
-                    clientHandler.bufferedWriter.flush();
-                }
-            } catch (IOException e) {
-                closeEverything(socket, bufferedWriter, bufferedReader);
-            }
-        }
+        try (socket;
+             BufferedReader reader = new BufferedReader(new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8))) {
+            writer = new PrintWriter(socket.getOutputStream(), true, StandardCharsets.UTF_8);
 
-    }
+            if (!askName(reader))
+                return;
 
-    public void closeEverything(Socket socket, BufferedWriter bufferedWriter, BufferedReader bufferedReader) {
+            announce(name + " joined the chat.");
+            String message;
 
-        broadcastMassage("SERVER: " + clientUserName + " has Left the Chat!");
-        clientHandlers.remove(this);
-
-        try {
-            if (socket != null)
-                socket.close();
-            if (bufferedWriter != null)
-                bufferedWriter.close();
-            if (bufferedReader != null)
-                bufferedReader.close();
+            while ((message = reader.readLine()) != null)
+                sendToOthers(name + ": " + message);
         } catch (IOException e) {
-            e.printStackTrace();
+            // The connection broke, which is the same as leaving.
+        } finally {
+            if (PEOPLE.remove(this))
+                announce(name + " left the chat.");
         }
-
     }
 
+    // Reads names until one is fine. Gives false when the person leaves before that.
+    private boolean askName(BufferedReader reader) throws IOException {
+        String wanted;
+
+        while ((wanted = reader.readLine()) != null) {
+            String problem = join(this, wanted.strip());
+
+            if (problem == null)
+                return true;
+
+            writer.println(problem);
+        }
+
+        return false;
+    }
+
+    // Only one thread at a time, so two people can't take the same name in the same moment.
+    // Gives null when the person is in, or the reason why not.
+    private static synchronized String join(ClientHandler person, String wanted) {
+        if (wanted.isEmpty() || wanted.length() > MAX_NAME_LENGTH || wanted.contains(":"))
+            return "Please use 1 to " + MAX_NAME_LENGTH + " characters, without a colon.";
+
+        if (wanted.equalsIgnoreCase("server") || PEOPLE.stream().anyMatch(other -> other.name.equalsIgnoreCase(wanted)))
+            return "That name is taken. Please choose another one.";
+
+        person.name = wanted;
+        person.writer.println(WELCOME);
+        PEOPLE.add(person);
+        return null;
+    }
+
+    private void announce(String text) {
+        System.out.println(text);
+        sendToOthers("SERVER: " + text);
+    }
+
+    private void sendToOthers(String text) {
+        for (ClientHandler person : PEOPLE)
+            if (person != this)
+                person.writer.println(text);
+    }
 }

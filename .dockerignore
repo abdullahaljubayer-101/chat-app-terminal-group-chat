@@ -1,0 +1,5 @@
+.git
+out
+screenshots
+web/node_modules
+.env*

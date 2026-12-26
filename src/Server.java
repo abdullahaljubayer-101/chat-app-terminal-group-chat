@@ -1,48 +1,40 @@
 import java.io.IOException;
 import java.net.ServerSocket;
-import java.net.Socket;
 
+// Start it with: java Server [port]
 public class Server {
 
-    private ServerSocket serverSocket;
+    public static final int DEFAULT_PORT = 1234;
 
-    public Server(ServerSocket serverSocket) {
-        this.serverSocket = serverSocket;
-    }
+    public static void main(String[] args) {
+        int port = readPort(args, 0);
 
-    public void startServer() {
-        try {
-            while (!serverSocket.isClosed()) {
+        try (ServerSocket server = new ServerSocket(port)) {
+            System.out.println("The group chat is open. Press Ctrl+C to close it.\n");
 
-                Socket socket = serverSocket.accept();
-
-                System.out.println("A New Client has Connected!");
-
-                ClientHandler clientHandler = new ClientHandler(socket);
-
-                Thread thread = new Thread(clientHandler);
-                thread.start();
-            }
+            // Every person gets their own thread, so nobody has to wait for somebody else.
+            while (true)
+                new Thread(new ClientHandler(server.accept())).start();
         } catch (IOException e) {
-            closeServerSocket();
-        }
-    }
-    public void closeServerSocket() {
-        try {
-            if (serverSocket != null)
-                serverSocket.close();
-        } catch (IOException e) {
-            e.printStackTrace();
+            System.out.println("Could not open port " + port + ". Is another server already running?");
+            System.exit(1);
         }
     }
 
-    public static void main(String[] args) throws IOException {
+    // The port is only needed when the normal one is already used by another program.
+    public static int readPort(String[] args, int position) {
+        if (args.length <= position)
+            return DEFAULT_PORT;
 
-        ServerSocket serverSocket = new ServerSocket(1234);
+        if (args[position].matches("[0-9]{1,5}")) {
+            int port = Integer.parseInt(args[position]);
 
-        Server server1 = new Server(serverSocket);
-        server1.startServer();
+            if (port >= 1 && port <= 65535)
+                return port;
+        }
 
+        System.out.println("The port must be a number from 1 to 65535.");
+        System.exit(1);
+        return 0;
     }
-
 }

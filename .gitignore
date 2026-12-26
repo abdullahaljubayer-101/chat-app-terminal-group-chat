@@ -1,5 +1,13 @@
-# IntelliJ / build output
+# Compiled output
+out/
+web/node_modules/
+*.class
+
+# OS / editor files
 .idea/
 *.iml
-out/
+.vscode/
 .DS_Store
+Thumbs.db
+.vercel
+.env*

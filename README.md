@@ -1,72 +1,89 @@
-# 👥 Chat App (Terminal, Group Chat)
+# 👥 Terminal Group Chat
 
-![Java](https://img.shields.io/badge/Language-Java-ED8B00?style=flat-square&logo=openjdk&logoColor=white)
-![Sockets](https://img.shields.io/badge/Networking-TCP%20Sockets-blueviolet?style=flat-square)
-![Multithreading](https://img.shields.io/badge/Concurrency-Multithreading-orange?style=flat-square)
+<p>
+  <img alt="Java 17+" src="https://img.shields.io/badge/Java-17+-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white">
+  <img alt="Terminal app" src="https://img.shields.io/badge/terminal-app-8A3F6B?style=for-the-badge&logo=gnometerminal&logoColor=white">
+  <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-3FB950?style=for-the-badge">
+</p>
 
-A **group chat server in the terminal**, built with **Java sockets and multithreading**. Any number of users can join with a username, and every message is broadcast to everyone else in the room. 🗣️🗣️🗣️
+A group chat in the terminal. Everybody picks a name, and each message goes to everybody else.
 
-This one builds on my [one-to-one chat](https://github.com/abdullahaljubayer-101/chat-app-terminal-one-to-one). The big step up was handling **many clients at once**, with one thread per client.
+### 🔗 [Try the live demo](https://chat-app-terminal-group-chat.vercel.app)
 
----
+It runs in your browser, nothing to install. You play Alice, Bob and Charlie, and only you can see your chat. The free demo stops after 5 minutes.
 
-## ✨ Features
+## 📸 Screenshot
 
-- 👥 **Unlimited clients** can join the same chat
-- 🏷️ Pick a **username** when you join
-- 📢 Messages are **broadcast** to everyone else
-- 🔔 Join and leave notices like `SERVER: Jubayer has Entered the Chat!`
-- 🧵 **One thread per client** on the server, so no one blocks anyone else
-- 📦 Zero dependencies, just the JDK
+![Four terminals: the server, Alice, Bob and Charlie](screenshots/chat.png)
 
-## 🧠 How it works
+## ✨ What it does
+
+- 👥 Many people can chat at the same time
+- 📢 Shows when somebody joins or leaves
+- 🏷️ Every name is used only once, so you always know who is writing
+- 🌍 Works with every language and with emojis
+- 💻 Works on one computer, or on many in the same network
+
+## 🚀 Run it on your computer
+
+You need [Java 17 or newer](https://adoptium.net).
+
+```bash
+git clone https://github.com/abdullahaljubayer-101/chat-app-terminal-group-chat.git
+cd chat-app-terminal-group-chat
+javac -d out src/*.java
+java -cp out Server
+```
+
+Now open one more terminal in the same folder for every person:
+
+```bash
+java -cp out Client
+```
+
+Type `bye` to leave. Press `Ctrl+C` in the server's terminal to close the chat for everybody.
+
+If another program already uses port 1234, add a different one: `java -cp out Server 5000` and `java -cp out Client localhost 5000`.
+
+### On more computers
+
+Start the server on one computer. On the others, add the address of the first computer:
+
+```bash
+java -cp out Client 192.168.0.5
+```
+
+To find the address of the first computer, run `ipconfig getifaddr en0` on a Mac, `hostname -I` on Linux or `ipconfig` on Windows. A firewall may ask you to allow Java.
+
+> [!NOTE]
+> Messages are not encrypted, so only use it on a network you trust.
+
+## 📂 What's inside
 
 ```text
-              ┌──────────────────────────┐
- Client A ──► │                          │ ──► Client B
- Client B ──► │  Server (port 1234)      │ ──► Client C
- Client C ──► │  └─ ClientHandler × N    │ ──► Client A
-              └──────────────────────────┘
+chat-app-terminal-group-chat/
+├── src/
+│   ├── Server.java          # opens the chat and lets people in
+│   ├── ClientHandler.java   # looks after one person: name, messages, leaving
+│   └── Client.java          # what every person starts
+├── web/                     # puts the same programs on a web page
+└── screenshots/
 ```
 
-- `Server.java` accepts connections on port **1234** and starts a new `ClientHandler` thread for each one.
-- `ClientHandler.java` keeps a shared list of all connected clients and **broadcasts** each incoming message to everyone except the sender.
-- `Client.java` asks for your username, then listens and sends on separate threads.
+## 🧠 What I practiced
 
-## 🚀 Run it
+- Giving every person their own thread, so nobody has to wait for somebody else
+- Sharing one list safely between many threads
+- Letting the server check the names, so nobody can write as somebody else
 
-```bash
-cd src
-javac *.java
-```
+## 🔗 My other chat apps
 
-**Terminal 1 (server):**
+- [Terminal Chat for Two](https://github.com/abdullahaljubayer-101/chat-app-terminal-one-to-one): the first version, for two people in the terminal
+- [Chat App](https://github.com/abdullahaljubayer-101/chat-app-gui-one-to-one): for two people, with a real window
 
-```bash
-java Server
-```
+## 📄 License
 
-**Terminal 2, 3, 4… (clients):**
-
-```bash
-java Client
-```
-
-Enter a username in each client and start chatting. 🎉
-
-## 📁 Project structure
-
-```text
-src/
-├── Server.java         # Accepts connections, one thread per client
-├── ClientHandler.java  # Handles one client + broadcasts messages
-└── Client.java         # Username, send and receive
-```
-
-## 🔗 Related projects
-
-- 🖥️ [Chat App: Terminal, One-to-One](https://github.com/abdullahaljubayer-101/chat-app-terminal-one-to-one)
-- 🪟 [Chat App: GUI, One-to-One (JavaFX)](https://github.com/abdullahaljubayer-101/chat-app-gui-one-to-one)
+[MIT](LICENSE). You are free to use, change and share this code.
 
 ---
 
